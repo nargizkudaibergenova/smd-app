@@ -60,11 +60,6 @@ class TransactionRow(Base):
     category: Mapped[str] = mapped_column(String(50))
     amount: Mapped[Decimal] = mapped_column(Money)
 
-    # TODO 1: the account of each row. Add
-    #         - a column account_id: an int, foreign key to accounts.id
-    #           (ForeignKey("accounts.id") inside mapped_column), and
-    #         - an attribute account: the Account, through a relationship whose
-    #           back_populates is the name of the other side, Account.rows.
     account_id: Mapped[int] = mapped_column(ForeignKey("accounts.id"))
     account: Mapped[Account] = relationship(back_populates="rows")
 

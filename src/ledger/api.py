@@ -64,9 +64,7 @@ def list_transactions(
     account: str | None = None,
     category: str | None = None,
 ) -> list[TransactionOut]:
-    return storage.load_transactions(
-        session, account=account, category=category
-    )
+    return storage.load_transactions(session, account=account, category=category)
 
 
 @app.get("/api/transactions/{transaction_id}")
@@ -75,8 +73,7 @@ def get_transaction(transaction_id: int, session: SessionDep) -> TransactionOut:
 
     if transaction is None:
         raise HTTPException(
-            status.HTTP_404_NOT_FOUND,
-            f"there is no transaction {transaction_id}"
+            status.HTTP_404_NOT_FOUND, f"there is no transaction {transaction_id}"
         )
 
     return transaction
@@ -89,10 +86,7 @@ def create_transaction(new: NewTransaction, session: SessionDep) -> TransactionO
             session, new.account, new.amount, new.category, new.description, new.date
         )
     except ValueError as error:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            str(error)
-    ) from error
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(error)) from error
 
 
 @app.delete(

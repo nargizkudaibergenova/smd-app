@@ -40,7 +40,6 @@ def get_or_create_account(session: Session, name: str) -> Account:
     return account
 
 
-
 def import_csv(session: Session, path: Path) -> int:
     """Adds new transactions from a CSV file. Skips existing transactions."""
     transactions = read_csv(path)
@@ -89,7 +88,6 @@ def import_csv(session: Session, path: Path) -> int:
 
     session.commit()
     return imported
-
 
 
 def to_transaction(row: TransactionRow) -> Transaction:

@@ -13,7 +13,7 @@ from sqlalchemy.orm import (
 )
 from sqlalchemy.types import TypeDecorator
 
-DATABASE_URL = "sqlite:///ledger.db"
+from ledger.settings import DATABASE_URL
 
 
 class Money(TypeDecorator):
@@ -67,10 +67,12 @@ class TransactionRow(Base):
 engine = create_engine(DATABASE_URL)
 
 
-@event.listens_for(engine, "connect")
-def enable_foreign_keys(dbapi_connection, connection_record):
-    """SQLite checks foreign keys only when asked to, once per connection."""
-    dbapi_connection.execute("PRAGMA foreign_keys = ON")
+if engine.dialect.name == "sqlite":
+
+    @event.listens_for(engine, "connect")
+    def enable_foreign_keys(dbapi_connection, connection_record):
+        """SQLite checks foreign keys only when asked to, once per connection."""
+        dbapi_connection.execute("PRAGMA foreign_keys = ON")
 
 
 def create_tables() -> None:

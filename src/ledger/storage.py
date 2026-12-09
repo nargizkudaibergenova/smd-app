@@ -40,21 +40,56 @@ def get_or_create_account(session: Session, name: str) -> Account:
     return account
 
 
+
 def import_csv(session: Session, path: Path) -> int:
-    """Adds the transactions of a CSV file to the database. Returns how many."""
+    """Adds new transactions from a CSV file. Skips existing transactions."""
     transactions = read_csv(path)
+
+    # Keep track of transactions already in the database
+    existing_keys = {
+        (
+            row.date,
+            row.account.name,
+            row.description,
+            row.category,
+            row.amount,
+        )
+        for row in session.query(TransactionRow).all()
+    }
+
+    imported = 0
+
     for t in transactions:
+        key = (
+            t.date,
+            t.account,
+            t.description,
+            t.category,
+            t.amount,
+        )
+
+        # Skip transactions that already exist
+        if key in existing_keys:
+            continue
+
+        account = get_or_create_account(session, t.account)
+
         session.add(
             TransactionRow(
                 date=t.date,
-                account=get_or_create_account(session, t.account),
+                account=account,
                 description=t.description,
                 category=t.category,
                 amount=t.amount,
             )
         )
+
+        existing_keys.add(key)
+        imported += 1
+
     session.commit()
-    return len(transactions)
+    return imported
+
 
 
 def to_transaction(row: TransactionRow) -> Transaction:
